@@ -13,6 +13,7 @@ const row = { ...booking, id: 'row-1', code: 'VD-1000', createdAt: new Date() }
 
 let rows: Row[] = []
 let failure: Error | null = null
+let collisions = 0
 
 function dbErr(code: string) {
   return new Prisma.PrismaClientKnownRequestError(code, { code, clientVersion: 'test' })
@@ -42,12 +43,9 @@ Object.assign(globalThis, {
         return found ? pick(found, select) : null
       }),
       create: online(({ data, select }) => {
-        if (find({ code: data.code }) || find({ slotId: data.slotId })) throw dbErr('P2002')
+        if (collisions-- > 0 || find({ slotId: data.slotId })) throw dbErr('P2002')
         rows.push(data)
         return pick(data, select)
-      }),
-      deleteMany: online(() => {
-        rows = []
       }),
       delete: online(({ where, select }) => {
         const found = find(where)
@@ -75,6 +73,7 @@ async function book(body: Row = booking) {
 beforeEach(() => {
   rows = []
   failure = null
+  collisions = 0
   logged.mock.resetCalls()
 })
 
@@ -83,13 +82,11 @@ test('two bookings racing for one slot give one 201 and one 409', async () => {
   assert.deepEqual(statuses.sort(), [201, 409])
 })
 
-test('a confirmation code collision is retried, not reported as a taken slot', async (t) => {
-  rows = [{ ...row, slotId: 'another slot' }]
-  const draws = [0, 0.5]
-  t.mock.method(Math, 'random', () => draws.shift() ?? 0.9)
+test('a confirmation code collision is retried, not reported as a taken slot', async () => {
+  collisions = 1
   const res = await book()
   assert.equal(res.status, 201)
-  assert.equal((await res.json()).appointment.code, 'VD-5500')
+  assert.match((await res.json()).appointment.code, /^VD-\d{8}$/)
 })
 
 test('any other failed insert is a logged 500 with a JSON error', async () => {
@@ -116,13 +113,24 @@ test('looking up or cancelling by code returns only the time', async () => {
   assert.equal((await DELETE(req, params('vd-1000'))).status, 404)
 })
 
+test('a code works however its digits are grouped', async () => {
+  rows = [{ ...row, code: 'VD-48317209' }]
+  const { GET } = await byCode
+  for (const code of ['VD-48317209', 'vd 4831 7209', 'VD-4831-7209', '48317209']) {
+    assert.equal((await GET(new NextRequest(url), params(code))).status, 200, code)
+  }
+})
+
+test('the public API has no way to wipe the calendar', async () => {
+  assert.equal('DELETE' in (await list), false)
+})
+
 test('every route answers a database outage with a logged JSON 500', async () => {
   failure = dbErr('P2039')
   const req = new NextRequest(`${url}/VD-1000`)
   const calls = [
     (await availability).GET(),
     (await list).GET(),
-    (await list).DELETE(),
     (await byCode).GET(req, params('VD-1000')),
     (await byCode).DELETE(req, params('VD-1000')),
   ]

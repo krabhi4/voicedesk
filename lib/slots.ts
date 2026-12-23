@@ -1,3 +1,5 @@
+import { randomInt } from 'node:crypto'
+
 export type Slot = {
   id: string
   time: string
@@ -70,5 +72,9 @@ export function isValidSlot(slotId: string, now = new Date()): boolean {
 }
 
 export function newCode(): string {
-  return `VD-${Math.floor(1000 + Math.random() * 9000)}`
+  return `VD-${randomInt(10_000_000, 100_000_000)}`
+}
+
+export function normalizeCode(code: string): string {
+  return `VD-${code.replace(/\D/g, '')}`
 }

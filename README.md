@@ -23,7 +23,7 @@ pnpm dev
 
 Creating the ElevenLabs agent takes about ten minutes. The exact system prompt and all four tool definitions are in [docs/agent-setup.md](docs/agent-setup.md).
 
-The "Reset demo" button (`DELETE /api/appointments`) wipes the calendar and seeds three sample bookings.
+On Vercel, `vercel.json` calls the availability route every six hours, because Supabase pauses free projects that sit idle.
 
 ## Stack
 

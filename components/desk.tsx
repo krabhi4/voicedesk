@@ -193,13 +193,6 @@ function DeskInner() {
     await conversation.endSession()
   }, [conversation])
 
-  const resetDemo = useCallback(async () => {
-    await fetch('/api/appointments', { method: 'DELETE' })
-    setLedger([])
-    setLines([])
-    refresh()
-  }, [refresh])
-
   const lcdStatus = !AGENT_ID
     ? 'NO AGENT CONFIGURED'
     : status === 'connecting'
@@ -219,9 +212,6 @@ function DeskInner() {
           <span className="screw" />
         </div>
         <nav className="flex items-center gap-5 text-sm text-ink-soft">
-          <button onClick={resetDemo} className="hover:text-ink hover:underline underline-offset-4">
-            Reset demo
-          </button>
           <a
             href="https://github.com/krabhi4/voicedesk"
             target="_blank"
@@ -441,7 +431,7 @@ function DeskInner() {
           </a>{' '}
           with Next.js, ElevenLabs Agents, Prisma, and Postgres.
         </span>
-        <span>Demo data resets freely. No real clinic was harmed.</span>
+        <span>This is a demo. No real clinic was harmed.</span>
       </footer>
     </main>
   )

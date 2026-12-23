@@ -35,7 +35,7 @@ Wait for each tool's result before you answer. Say only times and codes that a t
 
 check_availability: call it before you offer or confirm any time. If the caller names a day, work out its date and pass it. Offer two or three open times in the part of the day they asked for.
 
-book_appointment: you need the exact slot_id of the time the caller chose, their full name and the reason for the visit. Offer once to take a phone number; it is optional. Repeat the details and get a yes, then call the tool. Then read the confirmation code from the result, digit by digit. This step is important.
+book_appointment: you need the exact slot_id of the time the caller chose, their full name and the reason for the visit. Offer once to take a phone number; it is optional. Repeat the details and get a yes, then call the tool. Then read the confirmation code from the result, digit by digit, in two groups of four. This step is important.
 
 lookup_appointment: you need the confirmation code. It returns only the day and time. If the caller asks for the name or reason, say you can't see it.
 
@@ -75,13 +75,13 @@ Add four **Client tools** (Agent → Tools → Add tool → Client). On each one
 
 - Description: `Looks up an existing appointment by confirmation code. Returns only its day and time.`
 - Parameters:
-  - `confirmation_code`: string, required. Description: `The code as VD- and four digits, no spaces. Turn spoken digits into numerals.`
+  - `confirmation_code`: string, required. Description: `The code as VD- and eight digits, no spaces. Turn spoken digits into numerals.`
 
 ### cancel_appointment
 
 - Description: `Cancels an appointment by confirmation code and frees the slot.`
 - Parameters:
-  - `confirmation_code`: string, required. Description: `The code as VD- and four digits, no spaces. Turn spoken digits into numerals.`
+  - `confirmation_code`: string, required. Description: `The code as VD- and eight digits, no spaces. Turn spoken digits into numerals.`
 
 ## 5. Models and limits
 

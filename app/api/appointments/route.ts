@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { dbRoute, prisma } from '@/lib/db'
-import { buildWeek, isValidSlot, newCode, slotLabel } from '@/lib/slots'
+import { isValidSlot, newCode, slotLabel } from '@/lib/slots'
 
 export const dynamic = 'force-dynamic'
 
@@ -58,20 +58,4 @@ export const POST = dbRoute(async (req: NextRequest) => {
     { appointment: { ...appointment, slotLabel: slotLabel(appointment.slotId) } },
     { status: 201 },
   )
-})
-
-export const DELETE = dbRoute(async () => {
-  await prisma.appointment.deleteMany()
-  const week = buildWeek()
-  const samples = [
-    { day: 1, index: 4, patientName: 'Meera Nair', reason: 'Follow-up consultation' },
-    { day: 2, index: 9, patientName: 'Daniel Okafor', reason: 'Annual check-up' },
-    { day: 4, index: 2, patientName: 'Sofia Alvarez', reason: 'Blood work review' },
-  ]
-  for (const s of samples) {
-    const slot = week[s.day]?.slots[s.index]
-    if (!slot) continue
-    await book({ slotId: slot.id, patientName: s.patientName, reason: s.reason })
-  }
-  return NextResponse.json({ ok: true })
 })
