@@ -1,17 +1,33 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/db'
+import { dbRoute, prisma } from '@/lib/db'
 import { buildWeek, isValidSlot, newCode, slotLabel } from '@/lib/slots'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET() {
-  const appointments = await prisma.appointment.findMany({ orderBy: { slotId: 'asc' } })
-  return NextResponse.json({
-    appointments: appointments.map((a) => ({ ...a, slotLabel: slotLabel(a.slotId) })),
-  })
+type Booking = { slotId: string; patientName: string; reason: string; phone?: string | null }
+
+async function book(data: Booking) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await prisma.appointment.create({ data: { ...data, code: newCode() } })
+    } catch (err) {
+      if ((err as { code?: string }).code !== 'P2002') throw err
+      const taken = await prisma.appointment.findUnique({ where: { slotId: data.slotId } })
+      if (taken) return null
+      if (attempt === 5) throw err
+    }
+  }
 }
 
-export async function POST(req: NextRequest) {
+export const GET = dbRoute(async () => {
+  const appointments = await prisma.appointment.findMany({
+    select: { slotId: true },
+    orderBy: { slotId: 'asc' },
+  })
+  return NextResponse.json({ appointments })
+})
+
+export const POST = dbRoute(async (req: NextRequest) => {
   const body = await req.json().catch(() => null)
   const slotId = typeof body?.slotId === 'string' ? body.slotId.trim() : ''
   const patientName = typeof body?.patientName === 'string' ? body.patientName.trim() : ''
@@ -31,23 +47,20 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  try {
-    const appointment = await prisma.appointment.create({
-      data: { slotId, patientName, reason, phone, code: newCode() },
-    })
-    return NextResponse.json(
-      { appointment: { ...appointment, slotLabel: slotLabel(appointment.slotId) } },
-      { status: 201 },
-    )
-  } catch {
+  const appointment = await book({ slotId, patientName, reason, phone })
+  if (!appointment) {
     return NextResponse.json(
       { error: 'That slot was just taken. Offer the caller a different time.' },
       { status: 409 },
     )
   }
-}
+  return NextResponse.json(
+    { appointment: { ...appointment, slotLabel: slotLabel(appointment.slotId) } },
+    { status: 201 },
+  )
+})
 
-export async function DELETE() {
+export const DELETE = dbRoute(async () => {
   await prisma.appointment.deleteMany()
   const week = buildWeek()
   const samples = [
@@ -58,11 +71,7 @@ export async function DELETE() {
   for (const s of samples) {
     const slot = week[s.day]?.slots[s.index]
     if (!slot) continue
-    await prisma.appointment
-      .create({
-        data: { slotId: slot.id, patientName: s.patientName, reason: s.reason, code: newCode() },
-      })
-      .catch(() => null)
+    await book({ slotId: slot.id, patientName: s.patientName, reason: s.reason })
   }
   return NextResponse.json({ ok: true })
-}
+})

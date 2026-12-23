@@ -25,7 +25,7 @@ The clinic is open Monday through Saturday, 9:00 AM to 5:00 PM, closed Sunday. A
 What you can do, using tools only:
 - check_availability: always call this before offering or confirming any time. Never invent slots.
 - book_appointment: needs an exact slot_id from check_availability, the caller's full name, and the reason for the visit. Phone number is optional; offer to take it. Confirm the details back to the caller before booking.
-- lookup_appointment: needs the confirmation code (format VD-1234).
+- lookup_appointment: needs the confirmation code (format VD-1234). Returns only the day and time, not the name or reason.
 - cancel_appointment: needs the confirmation code. Confirm what was cancelled.
 
 Rules:
@@ -56,7 +56,7 @@ Add four **Client tools** (Agent → Tools → Add tool → Client). Enable **"W
 
 ### lookup_appointment
 
-- Description: `Looks up an existing appointment by confirmation code.`
+- Description: `Looks up an existing appointment by confirmation code. Returns only its day and time.`
 - Parameters:
   - `confirmation_code`: string, required. Description: `Code like VD-1234.`
 

@@ -6,14 +6,6 @@ import type { Day, Slot } from '@/lib/slots'
 
 type SlotView = Slot & { booked: boolean }
 type DayView = Omit<Day, 'slots'> & { slots: SlotView[] }
-type Appt = {
-  code: string
-  slotId: string
-  slotLabel: string
-  patientName: string
-  reason: string
-  phone?: string | null
-}
 type LedgerEntry = {
   id: number
   at: string
@@ -42,7 +34,6 @@ export function Desk() {
 
 function DeskInner() {
   const [days, setDays] = useState<DayView[]>([])
-  const [appointments, setAppointments] = useState<Appt[]>([])
   const [ledger, setLedger] = useState<LedgerEntry[]>([])
   const [lines, setLines] = useState<Line[]>([])
   const [busy, setBusy] = useState(false)
@@ -51,13 +42,11 @@ function DeskInner() {
 
   const refresh = useCallback(
     () =>
-      Promise.all([
-        fetch('/api/availability').then((r) => r.json()),
-        fetch('/api/appointments').then((r) => r.json()),
-      ]).then(([availRes, apptRes]) => {
-        setDays(availRes.days ?? [])
-        setAppointments(apptRes.appointments ?? [])
-      }),
+      fetch('/api/availability')
+        .then((r) => r.json())
+        .then((data) => {
+          if (data.days) setDays(data.days)
+        }),
     [],
   )
 
@@ -104,6 +93,7 @@ function DeskInner() {
         record('check_availability', params, async () => {
           const res = await fetch('/api/availability')
           const data = await res.json()
+          if (!res.ok) throw new Error(data.error ?? 'Availability check failed.')
           let pool: { id: string; label: string }[] = (data.days as DayView[]).flatMap((d) =>
             d.slots.filter((s) => !s.booked).map((s) => ({ id: s.id, label: s.label })),
           )
@@ -151,7 +141,7 @@ function DeskInner() {
           const data = await res.json()
           if (!res.ok) throw new Error(data.error ?? 'Lookup failed.')
           const a = data.appointment
-          return `${a.code}: ${a.patientName}, ${a.slotLabel}, reason: ${a.reason}.`
+          return `${params.confirmation_code}: ${a.slotLabel}.`
         }),
       cancel_appointment: async (params: { confirmation_code: string }) =>
         record('cancel_appointment', params, async () => {
@@ -162,7 +152,7 @@ function DeskInner() {
           const data = await res.json()
           if (!res.ok) throw new Error(data.error ?? 'Cancellation failed.')
           const a = data.cancelled
-          return `Cancelled ${a.code} (${a.patientName}, ${a.slotLabel}). The slot is open again.`
+          return `Cancelled ${params.confirmation_code} (${a.slotLabel}). The slot is open again.`
         }),
     },
     onMessage: (message: { message: string; source: string }) => {
@@ -176,6 +166,7 @@ function DeskInner() {
 
   const { status, isSpeaking } = conversation
   const live = status === 'connected'
+  const bookedCount = days.flatMap((d) => d.slots).filter((s) => s.booked).length
 
   const startCall = useCallback(async () => {
     if (!AGENT_ID) return
@@ -353,7 +344,7 @@ function DeskInner() {
             <div className="flex items-baseline justify-between border-b-2 border-ink pb-2">
               <h2 className="font-mono text-lg font-bold">WEEK PLANNER</h2>
               <span className="font-mono text-xs text-ink-soft">
-                Mon-Sat · 9:00-17:00 · {appointments.length} booked
+                Mon-Sat · 9:00-17:00 · {bookedCount} booked
               </span>
             </div>
             <div className="mt-3 overflow-x-auto">
@@ -371,20 +362,17 @@ function DeskInner() {
                         </div>
                       ) : (
                         day.slots.map((slot) => {
-                          const appt = appointments.find((a) => a.slotId === slot.id)
                           return (
                             <div
                               key={slot.id}
-                              title={appt ? `${appt.patientName} · ${appt.code}` : slot.label}
+                              title={slot.label}
                               className="flex h-[27px] items-center justify-between gap-1 font-mono text-[11px]"
                             >
                               <span className={slot.booked ? 'text-ink' : 'text-ink-faint'}>
                                 {slot.time}
                               </span>
-                              {appt ? (
-                                <span className="stamp text-[9.5px] text-stamp-blue">
-                                  {appt.patientName.split(' ')[0].toUpperCase()}
-                                </span>
+                              {slot.booked ? (
+                                <span className="stamp text-[9.5px] text-stamp-blue">TAKEN</span>
                               ) : null}
                             </div>
                           )

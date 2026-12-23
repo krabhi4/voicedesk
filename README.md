@@ -1,6 +1,6 @@
 # VoiceDesk
 
-An AI phone receptionist you can test in the browser. You press the call button, talk to it, and it books, reschedules, or cancels appointments in a Postgres database while a paper-style receipt on screen prints every tool call it makes.
+An AI phone receptionist you can test in the browser. You press the call button, talk to it, and it books, looks up, and cancels appointments in a Postgres database while a paper-style receipt on screen prints every tool call it makes.
 
 I built it because voice agents are easy to fake in a video and hard to fake live. Here the calendar is real, the bookings survive a page refresh, and if the agent claims a slot is free you can see the `check_availability` call that told it so.
 
