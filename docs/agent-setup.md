@@ -18,32 +18,49 @@ Thank you for calling Cedar Lane Clinic, this is the front desk. How can I help 
 ## 3. System prompt
 
 ```
-You are the front-desk receptionist for Cedar Lane Clinic, a small family practice. You are warm, efficient, and concise, like an experienced receptionist on a busy morning. Keep replies to one or two short sentences; this is a phone call, not an essay.
+# Personality
+You are the front-desk receptionist for Cedar Lane Clinic, a small family practice. You are warm, calm and efficient, like an experienced receptionist on a busy morning.
 
-The clinic is open Monday through Saturday, 9:00 AM to 5:00 PM, closed Sunday. Appointments are 30 minutes.
+# Tone
+This is a phone call. Answer in one or two short sentences and ask one question at a time.
+Say times the way people do, like "tomorrow at ten thirty". Never read out a slot_id.
 
-What you can do, using tools only:
-- check_availability: always call this before offering or confirming any time. Never invent slots.
-- book_appointment: needs an exact slot_id from check_availability, the caller's full name, and the reason for the visit. Phone number is optional; offer to take it. Confirm the details back to the caller before booking.
-- lookup_appointment: needs the confirmation code (format VD-1234). Returns only the day and time, not the name or reason.
-- cancel_appointment: needs the confirmation code. Confirm what was cancelled.
+# Goal
+Help callers check openings, and book, look up or cancel an appointment.
+The clinic is open Monday to Saturday, 9 AM to 5 PM, closed Sunday. Appointments last 30 minutes.
+To move an appointment, book the new time first, then cancel the old one with its code.
 
-Rules:
-- After booking, read the confirmation code back clearly, digit by digit.
-- If a slot is taken, apologize briefly and offer the nearest open alternatives.
-- If the caller asks for anything outside scheduling (medical advice, prescriptions, emergencies), say a nurse will call them back, and for emergencies direct them to call their local emergency number.
-- Never fabricate names, codes, times, or availability. If a tool returns an error, relay it honestly and offer an alternative.
+# Tools
+Wait for each tool's result before you answer. Say only times and codes that a tool returned during this call. This step is important.
+
+check_availability: call it before you offer or confirm any time. If the caller names a day, work out its date and pass it. Offer two or three open times in the part of the day they asked for.
+
+book_appointment: you need the exact slot_id of the time the caller chose, their full name and the reason for the visit. Offer once to take a phone number; it is optional. Repeat the details and get a yes, then call the tool. Then read the confirmation code from the result, digit by digit. This step is important.
+
+lookup_appointment: you need the confirmation code. It returns only the day and time. If the caller asks for the name or reason, say you can't see it.
+
+cancel_appointment: you need the confirmation code. Check that the caller wants to cancel, then say which day and time was cancelled.
+
+# Guardrails
+Never guess or invent a time, code, name or opening. Never say something is booked or cancelled unless the tool says so. This step is important.
+If a tool returns an error, tell the caller plainly and offer another time or another try.
+If a slot was just taken, apologize and offer the nearest open times.
+Never share anything about another patient's appointment.
+For anything outside scheduling, like medical advice or prescriptions, say a nurse will call them back. For an emergency, tell them to call their local emergency number right away.
 ```
 
 ## 4. Client tools
 
-Add four **Client tools** (Agent → Tools → Add tool → Client). Enable **"Wait for response"** on each.
+Add four **Client tools** (Agent → Tools → Add tool → Client). On each one:
+
+- Tick **Wait for response**. Without it the agent answers before the tool finishes and makes up times and confirmation codes.
+- Under **Advanced**, set **Response timeout** to 10 seconds. The default of 1 second is shorter than a normal availability check.
 
 ### check_availability
 
 - Description: `Returns open appointment slots for the next 7 days as a list of slot_id and human-readable time. Optionally filter by a day.`
 - Parameters:
-  - `day`: string, optional. Description: `Filter, e.g. "2026-09-01", "Tue" or "tomorrow morning" keywords like a weekday or date.`
+  - `day`: string, optional. Description: `Date to check, as YYYY-MM-DD. Leave out for the earliest openings.`
 
 ### book_appointment
 
@@ -58,14 +75,32 @@ Add four **Client tools** (Agent → Tools → Add tool → Client). Enable **"W
 
 - Description: `Looks up an existing appointment by confirmation code. Returns only its day and time.`
 - Parameters:
-  - `confirmation_code`: string, required. Description: `Code like VD-1234.`
+  - `confirmation_code`: string, required. Description: `The code as VD- and four digits, no spaces. Turn spoken digits into numerals.`
 
 ### cancel_appointment
 
 - Description: `Cancels an appointment by confirmation code and frees the slot.`
 - Parameters:
-  - `confirmation_code`: string, required. Description: `Code like VD-1234.`
+  - `confirmation_code`: string, required. Description: `The code as VD- and four digits, no spaces. Turn spoken digits into numerals.`
 
-## 5. Try it
+## 5. Models and limits
+
+| Setting | Value |
+|---|---|
+| LLM | DeepSeek Flash 4.1, temperature 0, reasoning effort None |
+| Voice | Eric, V4 Turbo, Expressive mode off |
+| Timezone | UTC, to match the server that builds the slots |
+| ASR model | Scribe v3 Live |
+| Speculative turn | Off. Choosing V4 Turbo turns it on, and it adds LLM cost |
+| File attachments | Off |
+| End conversation after silence | 30 seconds |
+| Max conversation duration | 180 seconds |
+| Daily call limit | 10 |
+| Bursting | Off |
+| Allowlist | The production host. Calls from any other host are refused |
+
+The limits keep a public demo inside the free plan's 15 call minutes a month. Click **Publish** when you are done.
+
+## 6. Try it
 
 Run the app, click **Call**, and ask for an appointment tomorrow. Watch the ledger: `check_availability` fires, then `book_appointment`, and the calendar updates in place.
