@@ -348,14 +348,14 @@ function DeskInner() {
               </span>
             </div>
             <div className="mt-3 overflow-x-auto">
-              <div className="grid min-w-[640px] grid-cols-7 gap-x-3">
+              <div className="grid min-w-[620px] grid-cols-7 gap-x-3">
                 {days.map((day) => (
                   <div key={day.date} className="min-w-0">
                     <div className="border-b border-ink/60 pb-1 text-center font-mono">
                       <span className="text-xs font-bold">{day.weekday}</span>{' '}
                       <span className="text-xs text-ink-soft">{day.monthDay}</span>
                     </div>
-                    <div className="max-h-[360px] overflow-y-auto pt-1">
+                    <div className="pt-1">
                       {day.slots.length === 0 ? (
                         <div className="pt-2 text-center font-mono text-[10px] text-ink-faint">
                           until tomorrow
