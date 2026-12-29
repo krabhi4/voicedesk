@@ -13,8 +13,8 @@ importers:
   .:
     dependencies:
       '@elevenlabs/react':
-        specifier: ^1.26.6
-        version: 1.26.6(@types/dom-mediacapture-record@1.0.22)(react@19.3.1)
+        specifier: ^1.26.8
+        version: 1.26.8(@types/dom-mediacapture-record@1.0.22)(react@19.3.1)
       '@prisma/adapter-pg':
         specifier: ^7.10.1
         version: 7.10.1
@@ -152,11 +152,11 @@ packages:
   '@electric-sql/pglite@0.4.3':
     resolution: {integrity: sha512-ichuWTgtd4mOM1G4SpyGJa5trT03lWbMypDV0fUXUCXg5hiHqVAz/bZyV68NqmkLB7WcYmj1RMJVSp8HV/v/ZQ==}
 
-  '@elevenlabs/client@1.44.0':
-    resolution: {integrity: sha512-FYdNmUDBnrFvHboOud3Rp0muyDyuTG5V5JjGZpnHr0+mCwudr/qLJZtPl0ugagmiaG8sP20UWulmL55lcb5Alw==}
+  '@elevenlabs/client@1.45.0':
+    resolution: {integrity: sha512-uKa8LuHrowHs3Gue/dbxetdzis/qyj0gllozI6O9lFBYMa3OWMQtaZBuxvN562FxTkY3TUJO9cr+UP1WKWgYcw==}
 
-  '@elevenlabs/react@1.26.6':
-    resolution: {integrity: sha512-UiTAJpjUCKhO9sST06dXMk3VgWClWkN1OSdy0A+BjGMp/tX2zXxnJ4txX7zA42MjlZDisrZRvuEYzn5CSPX2VA==}
+  '@elevenlabs/react@1.26.8':
+    resolution: {integrity: sha512-zpbxsW5JIJXwCo/J8WvgiFZnltnnLaln6aCBRZmVR18tsDnrt51uOJRR7+Ygfewpwm+Wbj+egQlplPhgr+JoXQ==}
     peerDependencies:
       react: '>=16.8.0'
 
@@ -3027,16 +3027,16 @@ snapshots:
 
   '@electric-sql/pglite@0.4.3': {}
 
-  '@elevenlabs/client@1.44.0(@types/dom-mediacapture-record@1.0.22)':
+  '@elevenlabs/client@1.45.0(@types/dom-mediacapture-record@1.0.22)':
     dependencies:
       '@elevenlabs/types': 0.34.0
       livekit-client: 2.26.3(@types/dom-mediacapture-record@1.0.22)
     transitivePeerDependencies:
       - '@types/dom-mediacapture-record'
 
-  '@elevenlabs/react@1.26.6(@types/dom-mediacapture-record@1.0.22)(react@19.3.1)':
+  '@elevenlabs/react@1.26.8(@types/dom-mediacapture-record@1.0.22)(react@19.3.1)':
     dependencies:
-      '@elevenlabs/client': 1.44.0(@types/dom-mediacapture-record@1.0.22)
+      '@elevenlabs/client': 1.45.0(@types/dom-mediacapture-record@1.0.22)
       react: 19.3.1
     transitivePeerDependencies:
       - '@types/dom-mediacapture-record'
